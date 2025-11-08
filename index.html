@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Análisis de Fisuras</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f8ff; 
+            color: #334155; 
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .app { max-width: 600px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 30px; }
+        h1 { color: #2563eb; font-size: 24px; margin-bottom: 10px; }
+        .card { 
+            background: white; padding: 20px; border-radius: 10px; margin: 20px 0; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        button { 
+            background: white; border: 2px solid #e2e8f0; padding: 15px; border-radius: 8px; 
+            font-size: 16px; cursor: pointer; margin: 10px 0; width: 100%; text-align: left;
+        }
+        .upload-btn { 
+            background-color: #2563eb; color: white; border: none; padding: 15px 30px; 
+            border-radius: 10px; font-size: 18px; cursor: pointer; display: block; margin: 20px auto;
+        }
+        .result { 
+            background: white; padding: 30px; border-radius: 15px; margin: 20px 0; 
+            border: 3px solid; text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState } = React;
+
+        function App() {
+            const [step, setStep] = useState('upload');
+            const [answers, setAnswers] = useState({
+                direccion: '',
+                ubicacion: '', 
+                forma: ''
+            });
+
+            const handleAnswer = (pregunta, valor) => {
+                setAnswers(prev => ({...prev, [pregunta]: valor}));
+                
+                if (pregunta === 'direccion') setStep('ubicacion');
+                else if (pregunta === 'ubicacion') setStep('forma');
+                else if (pregunta === 'forma') setStep('result');
+            };
+
+            const determinarResultado = () => {
+                if (answers.direccion === 'Diagonal o en espiral' && answers.forma === 'Forma helicoidal o inclinada') {
+                    return { tipo: 'FISURA POR TORSIÓN', color: 'orange', explicacion: 'Fisura por esfuerzos torsionales' };
+                } else {
+                    return { tipo: 'FISURA POR QUEBRANTO', color: 'red', explicacion: 'Fisura por cargas excesivas' };
+                }
+            };
+
+            return React.createElement('div', { className: 'app' },
+                React.createElement('div', { className: 'header' },
+                    React.createElement('h1', null, '🔧 Análisis de Fisuras Estructurales'),
+                    React.createElement('p', null, 
+                        step === 'upload' 
+                            ? 'Carga una imagen de la fisura para iniciar el diagnóstico' 
+                            : '✅ Responde las preguntas:'
+                    )
+                ),
+
+                step === 'upload' && React.createElement('button', {
+                    className: 'upload-btn',
+                    onClick: () => setStep('direccion')
+                }, '📸 Comenzar Análisis'),
+
+                step === 'direccion' && React.createElement('div', { className: 'card' },
+                    React.createElement('h2', null, '1. Dirección de la fisura'),
+                    React.createElement('button', {
+                        onClick: () => handleAnswer('direccion', 'Diagonal o en espiral')
+                    }, '↗️ Diagonal o en espiral'),
+                    React.createElement('button', {
+                        onClick: () => handleAnswer('direccion', 'Vertical u horizontal')
+                    }, '➖ Vertical u horizontal')
+                ),
+
+                step === 'ubicacion' && React.createElement('div', { className: 'card' },
+                    React.createElement('h2', null, '2. Ubicación de la fisura'),
+                    React.createElement('button', {
+                        onClick: () => handleAnswer('ubicacion', 'Cerca de columnas o vigas')
+                    }, '🏗️ Cerca de columnas o vigas'),
+                    React.createElement('button', {
+                        onClick: () => handleAnswer('ubicacion', 'En el centro de la losa o elemento')
+                    }, '🔳 En el centro de la losa o elemento')
+                ),
+
+                step === 'forma' && React.createElement('div', { className: 'card' },
+                    React.createElement('h2', null, '3. Forma de la fisura'),
+                    React.createElement('button', {
+                        onClick: () => handleAnswer('forma', 'Forma helicoidal o inclinada')
+                    }, '〰️ Forma helicoidal o inclinada'),
+                    React.createElement('button', {
+                        onClick: () => handleAnswer('forma', 'Fisura ancha, con desprendimiento o fractura')
+                    }, '⚠️ Fisura ancha con desprendimiento')
+                ),
+
+                step === 'result' && React.createElement('div', { 
+                    className: 'result',
+                    style: { borderColor: determinarResultado().color }
+                },
+                    React.createElement('h2', { style: { color: determinarResultado().color } }, 
+                        '🔍 ' + determinarResultado().tipo
+                    ),
+                    React.createElement('p', null, determinarResultado().explicacion),
+                    React.createElement('button', {
+                        className: 'upload-btn',
+                        onClick: () => {
+                            setStep('upload');
+                            setAnswers({ direccion: '', ubicacion: '', forma: '' });
+                        }
+                    }, '🔄 Nuevo Análisis')
+                )
+            );
+        }
+
+        ReactDOM.render(React.createElement(App), document.getElementById('root'));
+    </script>
+</body>
+</html>
